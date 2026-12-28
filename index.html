@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ellie and Sophie's Disneyland day</title>
+<meta name="claude:search" content="A live, phone-friendly day planner for two girls' day at Tokyo Disneyland. It follows the clock, shows what to do now and next, highlights where to go on a simple park map, and lists every step of the day in a timeline. Pink and purple with gold stars, like a countdown itinerary app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2b1652;--card:#3b2170;--card2:#4a2a88;--ink:#fff;--dim:#dccdf5;--pink:#ff7eb6;--gold:#ffd66e;--line:#6a4aa8;--blue:#5cc8ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:560px;margin:0 auto;padding:16px}
+section{margin-top:22px}
+.h2{font-size:24px;margin-bottom:10px}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--pink);color:#3a0c25;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header{position:relative;background:linear-gradient(160deg,#ff7eb6,#a35cff);border-radius:26px;padding:20px 20px 18px;overflow:hidden;color:#2a0c3d}
+header svg{position:absolute;right:-6px;bottom:-4px;width:150px;opacity:.9}
+header h1{font-size:34px;max-width:70%}
+header p{margin:6px 0 0;font-weight:700;max-width:65%}
+.clockrow{display:flex;align-items:baseline;gap:8px;margin-top:14px}
+#clock{font-family:"Baloo 2",sans-serif;font-size:40px;font-weight:800;line-height:1}
+#mode{font-size:13px;font-weight:800;background:rgba(255,255,255,.45);padding:2px 10px;border-radius:99px}
+</style>
+<header>
+  <h1>Ellie &amp; Sophie's big Disneyland day</h1>
+  <p>Tuesday 29 December · Tokyo Disneyland</p>
+  <div class="clockrow"><span id="clock">--:--</span><span id="mode">live</span></div>
+  <svg viewBox="0 0 160 140" aria-hidden="true">
+    <g fill="#fff" opacity=".85">
+      <rect x="30" y="70" width="100" height="70"/>
+      <rect x="20" y="50" width="22" height="90"/><rect x="118" y="50" width="22" height="90"/>
+      <rect x="62" y="35" width="36" height="105"/>
+      <polygon points="20,50 31,22 42,50"/><polygon points="118,50 129,22 140,50"/><polygon points="62,35 80,0 98,35"/>
+      <rect x="44" y="58" width="16" height="82"/><polygon points="44,58 52,40 60,58"/>
+      <rect x="100" y="58" width="16" height="82"/><polygon points="100,58 108,40 116,58"/>
+    </g>
+    <path d="M70 140v-22a10 10 0 0 1 20 0v22z" fill="#a35cff"/>
+    <g fill="#ffd66e"><circle cx="12" cy="18" r="3"/><circle cx="150" cy="10" r="2.5"/><circle cx="148" cy="40" r="2"/></g>
+  </svg>
+</header>
+
+<style>
+#plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--card);border-radius:999px;padding:5px;margin-top:14px}
+#plan button{min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--dim);font-weight:800;cursor:pointer}
+#plan button[aria-pressed=true]{background:var(--gold);color:#2a0c3d}
+</style>
+<div id="plan" role="group" aria-label="Choose a plan">
+  <button type="button" data-p="break" aria-pressed="true">Hotel break</button>
+  <button type="button" data-p="stay" aria-pressed="false">Home by 5</button>
+  <button type="button" data-p="thrill" aria-pressed="false">Big rides</button>
+</div>
+
+<style>
+#preview{background:var(--card);border-radius:16px;padding:12px 14px;margin-top:14px;display:none}
+#preview.on{display:block}
+#preview p{margin:0 0 6px;font-size:14px;color:var(--dim)}
+#preview .row{display:flex;gap:10px;align-items:center}
+#scrub{flex:1;accent-color:var(--pink);height:44px}
+</style>
+<div id="preview" role="group" aria-label="Preview the day">
+  <p id="pvtext">It isn't the big day yet. Drag to see what's happening at any time.</p>
+  <div class="row">
+    <input id="scrub" type="range" min="465" max="1260" step="5" value="510" aria-label="Preview time">
+    <button class="btn ghost" id="live" type="button">Live</button>
+  </div>
+</div>
+
+<style>
+#now{background:var(--pink);color:#3a0c25;border-radius:24px;padding:20px;position:relative;overflow:hidden}
+#now::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.2)}
+#now .lab{font-weight:800;font-size:13px;opacity:.8}
+#now h2{font-size:32px;margin:6px 0 4px;position:relative}
+#now .where{font-weight:800}
+#now .what{margin:8px 0 0}
+.bar{height:10px;background:rgba(58,12,37,.2);border-radius:99px;margin-top:16px;overflow:hidden}
+.bar i{display:block;height:100%;background:#3a0c25;border-radius:99px;width:0}
+#now .left{display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-top:6px}
+.donerow{display:flex;gap:8px;margin-top:14px;position:relative}
+#donebtn{min-height:48px;flex:1;border:0;border-radius:999px;background:#3a0c25;color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+#donebtn[hidden]{display:none}
+#undobtn{min-height:48px;border:2px solid rgba(58,12,37,.35);border-radius:999px;background:transparent;color:#3a0c25;font-weight:800;padding:0 14px;cursor:pointer}
+#nextbox{margin-top:12px;background:var(--card);border-radius:20px;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+#nextbox .in{grid-row:span 2;text-align:center;font-family:"Baloo 2",sans-serif;color:var(--gold);line-height:1;min-width:52px}
+#nextbox .in b{display:block;font-size:34px}
+#nextbox .in span{font-size:12px;color:var(--dim)}
+#nextbox h3{font-size:21px}
+#nextbox p{margin:0;color:var(--dim);font-size:14px}
+</style>
+<section aria-live="polite" style="margin-top:14px">
+  <div id="now">
+    <div class="lab" id="nowlab">Right now</div>
+    <h2 id="nowt"></h2>
+    <div class="where" id="noww"></div>
+    <p class="what" id="nowd"></p>
+    <div class="bar"><i id="nowbar"></i></div>
+    <div class="left"><span id="nowrange"></span><span id="nowleft"></span></div>
+    <div class="donerow"><button type="button" id="donebtn">Done</button><button type="button" id="undobtn" hidden>Undo last done</button></div>
+  </div>
+  <div id="nextbox">
+    <div class="in"><b id="nextin"></b><span>min</span></div>
+    <h3 id="nextt"></h3>
+    <p id="nextw"></p>
+  </div>
+</section>
+
+<style>
+#mapcard{background:var(--card);border-radius:24px;padding:14px}
+#map{display:block;width:100%;height:auto}
+#map text{font-family:Nunito,sans-serif;font-weight:800;fill:#fff;font-size:12px;paint-order:stroke;stroke:rgba(43,22,82,.7);stroke-width:3px}
+#map .pin text{font-size:11px}
+#map text.lbl{font-size:9.5px;font-weight:700;fill:#e9defc}
+#map text.land{font-size:12px;fill:#fff;opacity:.85}
+#map text.small{font-size:10px;font-weight:600;fill:#dccdf5;stroke:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--dim);margin:8px 2px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.locrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#locmsg{font-size:14px;color:var(--dim);margin:8px 2px 0}
+@keyframes pulse{0%{r:9;opacity:.9}100%{r:22;opacity:0}}
+.pulse{animation:pulse 1.6s ease-out infinite}
+</style>
+
+<style>
+#times{background:var(--card);border-radius:24px;padding:16px}
+#times summary{font-family:"Baloo 2",sans-serif;font-size:22px;font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+#times p{margin:4px 0 12px;font-size:14px;color:var(--dim)}
+.tgrid{display:grid;gap:10px}
+.tgrid label{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-weight:700;font-size:15px}
+.tgrid input{font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;width:7.2em}
+.tgrid button{min-height:44px;min-width:44px;border-radius:12px;border:0;background:transparent;color:var(--dim);font-weight:800;cursor:pointer}
+.tsub{font-size:13px;color:var(--gold);font-weight:800;margin:8px 0 0}
+#warn{color:var(--gold);font-size:14px;font-weight:700;margin:10px 0 0}
+#warn:empty{display:none}
+</style>
+<section>
+  <details id="times" open>
+    <summary>Our pass times</summary>
+    <p>Type in the times the app gives you. The schedule rearranges itself around them. Leave a box empty to use the suggested time.</p>
+    <div class="tgrid" id="tgrid"></div>
+    <p id="warn"></p>
+    <button type="button" class="btn ghost" id="cleardone">Clear everything ticked off</button>
+  </details>
+</section>
+<section id="mapsec">
+  <h2 class="h2">Where to go</h2>
+  <div id="mapcard">
+    <svg id="map" viewBox="0 0 380 470" role="img" aria-label="Map of Tokyo Disneyland, entrance at the bottom, showing where you are now and where to go next">
+      <rect x="0" y="0" width="380" height="470" rx="22" fill="#24124a"/>
+      <g id="lands"></g>
+      <g id="route"></g>
+      <g id="pins"></g>
+      <g id="me"></g>
+      <g id="north" transform="translate(350,430)"></g>
+      <text x="14" y="460" class="small">Entrance at the bottom. Positions approximate</text>
+    </svg>
+    <div class="legend"><span><i style="background:var(--pink)"></i>Now</span><span><i style="background:var(--gold)"></i>Next</span><span><i style="background:var(--blue)"></i>You (with location on)</span></div>
+    <div class="locrow">
+      <button class="btn" id="locate" type="button">Show where I am</button>
+      <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Tokyo+Disneyland" target="_blank" rel="noopener">Open in Google Maps</a>
+      <a class="btn ghost" href="https://media2.tokyodisneyresort.jp/home/download/map/TDL_map_en.pdf" target="_blank" rel="noopener">Official park map (PDF)</a>
+    </div>
+    <p id="locmsg">Tap "Show where I am" and allow location to see your blue dot.</p>
+  </div>
+</section>
+
+<style>
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.keys div{background:var(--card);border-radius:14px;padding:10px;text-align:center}
+.keys b{display:block;font-family:"Baloo 2",sans-serif;font-size:22px;color:var(--gold);line-height:1.1}
+.keys span{font-size:12px;color:var(--dim)}
+</style>
+<section>
+  <h2 class="h2">Big moments</h2>
+  <div class="keys" id="keys"></div>
+</section>
+
+<style>
+ol{list-style:none;margin:0;padding:0;position:relative}
+ol::before{content:"";position:absolute;left:58px;top:8px;bottom:8px;width:2px;background:var(--line)}
+ol li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:20px;padding:10px 0;position:relative;cursor:pointer}
+ol li time{font-weight:800;color:var(--dim);font-size:15px;padding-top:2px}
+ol li::before{content:"";position:absolute;left:53px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
+ol li.star::before{border-color:var(--gold);background:var(--gold)}
+ol li h3{font-size:18px;font-family:Nunito,sans-serif;font-weight:800;line-height:1.25}
+ol li .w{font-size:13px;color:var(--gold);font-weight:700}
+ol li p{margin:3px 0 0;font-size:14px;color:var(--dim)}
+ol li.done{opacity:.45}
+ol li.cur{background:var(--card2);border-radius:14px;margin:0 -10px;padding:10px}
+ol li.cur::before{left:63px;background:var(--pink);border-color:var(--pink);box-shadow:0 0 0 5px rgba(255,126,182,.3)}
+ol li.cur time{color:var(--pink)}
+.jump{position:sticky;bottom:12px;margin:16px auto 0;display:flex}
+</style>
+<section>
+  <h2 class="h2">The whole day</h2>
+  <ol id="list"></ol>
+  <button class="btn jump" id="jump" type="button">Jump to now</button>
+</section>
+
+<style>
+#tips{margin:26px 0 30px;background:var(--card);border-radius:20px;padding:16px 18px}
+#tips ul{margin:0;padding-left:18px;color:var(--dim);font-size:14px}
+#tips li{padding:3px 0}
+#tips b{color:var(--ink)}
+</style>
+<section id="tips">
+  <h2 class="h2">Good to know</h2>
+  <ul>
+    <li><b>Passes:</b> buy in the app at 08:30. Pick the earliest time for Beauty and the Beast. If it's around 09:00, do it before Peter Pan.</li>
+    <li><b>Heights:</b> Baymax 81 cm, Gadget's Go Coaster and Splash Mountain 90 cm, Big Thunder 102 cm. Check Ellie and Sophie in their shoes.</li>
+    <li><b>Stroller:</b> the park ones fit a child up to 100 cm and 15 kg. Keep the receipt when you return it.</li>
+    <li><b>Parade sheet:</b> never leave it unattended. One grown-up always stays with it.</li>
+    <li><b>Lunch:</b> Mobile Order at 10:15, Tomorrowland Terrace, arrival 13:15 to 13:30, takeaway.</li>
+    <li><b>Fireworks</b> are cancelled if it's too windy. Check the app.</li>
+  </ul>
+</section>
+
+</main>
+
+<script>
+{
+const NS="http://www.w3.org/2000/svg";
+// Local park frame in metres from the castle: u = deeper into the park (away from the entrance), v = to your right as you walk in.
+// The castle and hotel positions come from published coordinates; everything else is placed from the park layout and is approximate.
+const C={lat:35.63208,lng:139.88083};
+const W=[0.40,-0.915], R=[-0.915,-0.40]; // unit vectors (east, north) for u and v
+const toUV=(lat,lng)=>{const e=(lng-C.lng)*90500,n=(lat-C.lat)*111000;return[e*W[0]+n*W[1],e*R[0]+n*R[1]]};
+const XY=(u,v)=>[(v+420)*0.46,(360-u)*0.46];
+const LANDS=[
+  ["Fantasyland",130,0,125,"#c77dff",193,44,"middle"],["Tomorrowland",-70,180,105,"#4db6ff",335,150,"middle"],["Toontown",280,225,70,"#ffb84d",340,72,"middle"],
+  ["Adventureland",-130,-170,95,"#4fbf7a",115,282,"middle"],["Westernland",30,-270,95,"#c98a52",40,202,"middle"],["Critter Country",160,-365,65,"#7fae5a",4,58,"start"]
+];
+const P={
+  hotel:["Tokyo Disneyland Hotel",...toUV(35.636861,139.878250),"r"],
+  gate:["Entrance",-340,0,"r"],
+  stroller:["Stroller rental",-300,30,"r"],
+  bazaar:["World Bazaar",-200,0,"r"],
+  plaza:["Plaza",-75,0,"l"],
+  carrousel:["Carrousel",45,0,"r"],
+  peter:["Peter Pan",95,-35,"b"],
+  pooh:["Pooh",150,-75,"l"],
+  mansion:["Haunted Mansion",110,-150,"l"],
+  dumbo:["Dumbo",135,25,"r"],
+  philhar:["PhilharMagic",80,55,"r"],
+  smallworld:["Small World",180,140,"r"],
+  beast:["Beauty and the Beast",235,70,"b"],
+  baymax:["Baymax",-40,130,"r"],
+  terrace:["Tomorrowland Terrace",-100,95,"r"],
+  monsters:["Monsters, Inc.",-155,190,"r"],
+  buzz:["Buzz Lightyear",-5,215,"r"],
+  gadget:["Gadget's",250,185,"r"],
+  mickey:["Mickey's House",305,250,"l"],
+  pirates:["Pirates",-120,-150,"l"],
+  orleans:["Theater Orleans",-150,-110,"r"],
+  showbase:["Showbase",-5,165,"r"],
+  forest:["Forest Theatre",250,-20,"l"],
+  thunder:["Big Thunder",40,-300,"r"],
+  splash:["Splash Mountain",165,-385,"r"],
+  jungle:["Jungle Cruise",-180,-230,"l"]
+};
+const MAP=([t,n,w,d,loc,k])=>({m:+t.slice(0,2)*60+ +t.slice(3),t,n,w,d,loc,k});
+const HEAD0=[["07:45","Get ready","Hotel room","Breakfast done, toilets, warm layers. Grab the Happy Entry passes, the parade sheet and a battery pack.","hotel"],
+["07:55","Walk to the park","Hotel to Happy Entry entrance","It's a few minutes' walk.","gate"],
+["08:05","Join the Happy Entry queue","Entrance","Grown-up A checks all four tickets are in the app group. Snack for Ellie and Sophie. Agree who does what at 08:30.","gate"],
+["08:30","Gates open: passes and stroller","World Bazaar","Grown-up A buys Premier Access for Beauty and the Beast (earliest time) and the night parade (all four). Grown-up B takes the girls to the stroller rental.","stroller",1],
+["08:40","Entry Requests, then walk","World Bazaar","Grown-up A enters the free Entry Requests for Jamboree Mickey and Mickey's Magical Music World. Meet up and walk through the castle.","bazaar"]];
+const MID=[["13:15","Sheet down and collect lunch","Plaza","Grown-up B and the girls put the sheet down for the parade. Grown-up A collects lunch from Tomorrowland Terrace.","plaza",1],
+["13:25","Lunch on the sheet","Plaza","Eat while you wait for the parade.","plaza"],
+["13:45","Toilet turns, then settle in","Plaza","One girl and one grown-up at a time. Someone always stays with the sheet.","plaza"],
+["14:15","Daytime parade","Plaza","Disney Harmony in Color, about 45 minutes end to end.","plaza",1]];
+const TAIL={break:[["15:00","Souvenirs and return stroller","World Bazaar","Keep the stroller receipt.","stroller"],
+["15:10","Leave the park","Exit","You can come back in later today.","gate"],
+["15:20","Hotel break","Hotel","Nap or quiet time. Charge phones. Check the night parade viewing area number in the app.","hotel",1],
+["16:45","Wake up and get ready","Hotel","Snack, warm layers. Pack the parade sheet and a blanket.","hotel"],
+["16:55","Back into the park","World Bazaar","Get a stroller again.","stroller"],
+["17:05","Mickey's House and Meet Mickey","Toontown","Mobile Order dinner while you queue.","mickey"],
+["17:35","Collect dinner and eat","Toontown or Tomorrowland","","gadget"]]};
+const EVE=[["18:05","Toilets, hats and gloves","","The last toilet chance for over an hour.","carrousel"],
+["18:15","One quick ride","Fantasyland","Castle Carrousel looks lovely lit up.","carrousel"],
+["18:30","Head to the parade viewing area","Your pass shows the area number","","plaza"],
+["18:40","Settle in for the night parade","Viewing area","Arrive by the time on your pass. Sheet down, blanket on, snacks out.","plaza",1],
+["19:00","Electrical Parade Dreamlights","Viewing area","About 45 minutes. It starts in Fantasyland.","plaza",1],
+["19:40","Walk to the castle hub","In front of the castle","Stand facing the castle, near the Partners statue.","plaza"],
+["20:00","Hold the fireworks spot","Castle hub","Girls on shoulders or the stroller seat when it starts.","plaza"],
+["20:30","Fireworks!","Castle hub","New Day, New Dreams, about 5 minutes.","plaza",1],
+["20:40","Leave before the crowds","World Bazaar","Return the stroller on the way out.","stroller"],
+["20:50","Back at the hotel","Hotel","What a day. Sleep well, Ellie and Sophie.","hotel"]];
+// ---- pass times, done log and the adaptive scheduler ----
+const IN=[["et","Beauty and the Beast pass","10:25"],["bay","Baymax pass","11:35"],["mon","Monsters, Inc. pass","12:05"],["btm","Big Thunder pass (big rides plan)","15:10"],["spl","Splash Mountain pass (big rides plan)","15:45"],["dl","Night parade: arrive by","18:40"],["mmw","Mickey's Magical Music World show",""],["jam","Jamboree Mickey show",""],["dgl","D-Groovationz4 show",""]];
+let T={};try{T=JSON.parse(localStorage.getItem("ellie-sophie-times")||"{}")||{}}catch(e){T={}}
+let D={};try{D=JSON.parse(localStorage.getItem("ellie-sophie-done")||"{}")||{}}catch(e){D={}}
+const saveD=()=>{try{localStorage.setItem("ellie-sophie-done",JSON.stringify(D))}catch(_){}};
+const toM=s=>s?+s.slice(0,2)*60+ +s.slice(3,5):null;
+const AREA={F:"Fantasyland",T:"Tomorrowland",N:"Toontown",A:"Adventureland",W:"Westernland",C:"Critter Country",P:"Plaza"};
+const WK={FT:10,FN:10,NT:5,AF:10,AT:10,AN:15,AW:5,CW:5,AC:10,FW:10,CF:10,TW:15,CT:20,NW:15,CN:20,PW:10,CP:10};
+const walk=(a,b)=>{if(!a||!b||a==="*"||b==="*"||a===b)return 0;const k=[a,b].sort().join("");return WK[k]??((a==="P"||b==="P")?5:10)};
+const row=(m,n,area,d,loc,k,x)=>Object.assign({m,t:fmt(m),n,id:n,w:AREA[area]||"",d,loc,k},x||{});
+const pinFor={F:"carrousel",T:"terrace",N:"gadget",A:"orleans",W:"thunder",C:"splash",P:"plaza"};
+function fixedEvents(){
+  const fx=[];
+  const pass=(key,name,dur,area,loc,desc)=>{const g=toM(T[key]);const def=toM(IN.find(x=>x[0]===key)[2]);fx.push({m:g??def,dur,area,loc,n:name,d:(g!=null?"Your pass time is "+T[key]+". ":"Aim for about "+fmt(def)+" when you buy it. ")+desc,k:1})};
+  pass("et","Beauty and the Beast (pass)",20,"F","beast","Enchanted Tale of Beauty and the Beast.");
+  pass("bay","Happy Ride with Baymax (pass)",20,"T","baymax","81 cm minimum.");
+  pass("mon","Monsters, Inc. (pass)",20,"T","monsters","Ride & Go Seek!");
+  if(plan==="thrill"){
+    pass("btm","Big Thunder Mountain (pass)",25,"W","thunder","102 cm minimum, a fast and bumpy mine train. If only Sophie is tall enough, one grown-up rides with her while the other takes Ellie to the Country Bear Theater nearby, which is indoors.");
+    pass("spl","Splash Mountain (pass)",25,"C","splash","90 cm minimum, with a big final drop that can soak you. It's cold, so a poncho from the shops helps. Skip it if the girls are freezing.");
+  }
+  const show=(key,name,dur,area,loc,desc)=>{const g=toM(T[key]);if(g!=null)fx.push({m:g-10,dur:dur+10,area,loc,n:name+" ("+T[key]+")",d:"You won the Entry Request. Arrive about 10 minutes early. "+desc,k:1})};
+  show("mmw","Mickey's Magical Music World",25,"F","forest","Indoor theatre, about 25 minutes.");
+  show("jam","Jamboree Mickey! Let's Dance!",15,"A","orleans","Dance-along at Theater Orleans, about 15 minutes.");
+  show("dgl","D-Groovationz4 Live",25,"T","showbase","Indoor show at Showbase, about 25 minutes.");
+  return fx.sort((a,b)=>a.m-b.m);
+}
+function win(o){
+  const out=[],used=new Set(),fx=o.fixed;
+  let t=o.start,loc=o.loc;
+  const areaOf=c=>c.area==="*"?loc:c.area;
+  let guard=0;
+  while(t<o.end&&guard++<80){
+    // replay what has already been ticked off, in the order it was done
+    let dc=null;
+    for(const c of [...fx.filter(f=>!f.done),...o.fill.filter(c=>!used.has(c))])if(D[c.n]!=null&&D[c.n]>=o.start&&(!dc||D[c.n]<D[dc.n]))dc=c;
+    if(dc){const a=areaOf(dc);let s=t+walk(loc,a);if(dc.m!=null)s=Math.max(s,Math.min(dc.m,D[dc.n]-5));s=Math.min(s,Math.max(t,D[dc.n]-5));
+      out.push(row(s,dc.n,a,dc.d,dc.loc||pinFor[a]||"plaza",dc.k,{doneAt:D[dc.n]}));if(dc.m!=null)dc.done=1;else used.add(dc);t=Math.max(D[dc.n],s);loc=a;continue}
+    const f=fx.find(e=>!e.done&&e.m<o.end);
+    if(f&&t+walk(loc,f.area)>=f.m-4){const s=Math.max(t+walk(loc,f.area),f.m);out.push(row(s,f.n,f.area,f.d,f.loc,f.k));f.done=1;t=s+f.dur;loc=f.area;continue}
+    const limit=f?f.m:o.end,nextA=f?f.area:"P";
+    let pick=null;
+    for(const p2 of [0,1]){for(const c of o.fill){if(used.has(c))continue;if(c.after&&t<c.after)continue;const a=areaOf(c);if(!p2&&!c.any&&a!==loc&&a!==nextA)continue;const s=t+walk(loc,a);if(s+c.dur+walk(a,nextA)<=limit){pick=c;break}}if(pick)break}
+    if(!pick){
+      const w=walk(loc,nextA),idle=limit-t-w;
+      if(idle>=10)out.push(row(t,"Free time nearby",loc,"Repeat a favourite, grab a drink or take photos before your next stop.",pinFor[loc]||"plaza",0,{id:"free@"+t}));
+      if(!f)break;
+      if(w>=10)out.push(row(f.m-w,"Walk to "+AREA[f.area],f.area,"Head over in time for "+f.n.replace(" (pass)","")+".",f.loc,0,{id:"walk@"+f.m}));
+      t=Math.max(t,f.m-w);continue}
+    used.add(pick);const a=areaOf(pick);const s=t+walk(loc,a);
+    out.push(row(s,pick.n,a,pick.d,pick.loc||pinFor[a]||"plaza",pick.k));t=s+pick.dur;loc=a;
+  }
+  return {out,t,loc};
+}
+const FILL_AM=[
+  {n:"Peter Pan's Flight",dur:30,area:"F",loc:"peter",d:"No pass for this one, so do it while queues are short.",k:1},
+  {n:"Pooh's Hunny Hunt",dur:30,area:"F",loc:"pooh",d:"Queue in standby."},
+  {n:"Toilets and a snack",dur:10,area:"*",d:"",after:9*60+50},
+  {n:"Dumbo",dur:20,area:"F",loc:"dumbo",d:"Swap with any ride whose queue is short."},
+  {n:"Castle Carrousel or Alice's Tea Party",dur:15,area:"F",loc:"carrousel",d:"Whichever has the shorter queue."},
+  {n:"Mickey's PhilharMagic",dur:20,area:"F",loc:"philhar",d:"A warm, seated 3D show."},
+  {n:"It's a Small World",dur:20,area:"F",loc:"smallworld",d:"Or the Haunted Mansion holiday version if the girls aren't nervous."},
+  {n:"Big snack and toilets",dur:10,area:"*",d:"Tides the girls over until lunch at about 13:25.",after:11*60+40},
+  {n:"Buzz Lightyear's Astro Blasters",dur:20,area:"T",loc:"buzz",d:""},
+  {n:"Gadget's Go Coaster or Minnie's Style Studio",dur:20,area:"N",loc:"gadget",d:"The coaster is 90 cm minimum. Only if the queue is under 20 minutes."}
+];
+const FILL_PM={
+  stay:[
+    {n:"Drinks and toilets",dur:10,area:"*",d:"Keep the stroller. Warm drinks and a stretch after the parade."},
+    {n:"Pirates of the Caribbean",dur:25,area:"A",loc:"pirates",d:"Indoors and warm. A gentle boat ride with one small drop."},
+    {n:"Mickey's House and Meet Mickey",dur:30,area:"N",loc:"mickey",d:"Indoor meet-and-greet.",k:1,any:1},
+    {n:"Jungle Cruise or Western River Railroad",dur:25,area:"A",loc:"jungle",d:"Seated and calm. Good for a tired 4-year-old."}],
+  thrill:[
+    {n:"Drinks and toilets",dur:10,area:"*",d:"Keep the stroller. Warm drinks and a stretch after the parade."},
+    {n:"Pirates of the Caribbean",dur:25,area:"A",loc:"pirates",d:"Indoors and warm. Good for drying off after Splash Mountain."},
+    {n:"Country Bear Theater",dur:20,area:"W",loc:"thunder",d:"An indoor show in Westernland."},
+    {n:"Jungle Cruise or Western River Railroad",dur:25,area:"A",loc:"jungle",d:"Seated and calm."}]
+};
+function day(){
+  const all=fixedEvents(),AM_END=13*60+5;
+  const am=all.filter(f=>f.m<AM_END);
+  const pmWin=plan!=="break";
+  const pm=pmWin?all.filter(f=>f.m>=14*60+45&&f.m<16*60+40):[];
+  const late=all.filter(f=>!am.includes(f)&&!pm.includes(f));
+  const A=win({start:8*60+45,end:AM_END,loc:"F",fixed:am,fill:FILL_AM});
+  let rows=A.out;
+  if(A.t<13*60+15)rows.push(row(Math.max(A.t,AM_END),"Walk to the Plaza","P","Head to the spot in front of the castle for lunch and the parade.","plaza"));
+  for(const f of am)if(!f.done)late.push(f);
+  let pmRows=[];
+  if(pmWin){const st=Math.min(15*60,...pm.map(f=>f.m-walk("P",f.area)));const B=win({start:st,end:16*60+40,loc:"P",fixed:pm,fill:FILL_PM[plan]});
+    const s1=Math.max(B.t,16*60+40);
+    pmRows=[...B.out,row(s1,"Souvenirs and return stroller","P","Keep it quick. Shops get busy later.","stroller"),row(Math.max(s1+15,16*60+55),"Leave the park","P","","gate",1),row(Math.max(s1+25,17*60+5),"Back at the hotel","P","Dinner and an early night. Well done, Ellie and Sophie.","hotel")];
+    pmRows.forEach(r=>{if(r.n==="Souvenirs and return stroller"||r.n==="Leave the park"||r.n==="Back at the hotel")r.w=r.n==="Back at the hotel"?"Hotel":r.n==="Leave the park"?"Exit":"World Bazaar"});
+    for(const f of pm)if(!f.done)late.push(f)}
+  // notes
+  const note=(min,txt)=>{const r=rows.find(x=>x.m>=min&&x.doneAt==null);if(r)r.d=(r.d?r.d+" ":"")+txt};
+  note(10*60,"Also: place the lunch Mobile Order now (Tomorrowland Terrace, arrival 13:15 to 13:30, takeaway).");
+  if(!T.bay)note(9*60+30,"Buy pass 2 now: Baymax, around 11:35 if you can.");
+  if(!T.mon)note(10*60+35,"Buy pass 3 when the app lets you: Monsters, Inc., before about 12:30.");
+  if(plan==="thrill"){if(!T.btm)note(11*60+30,"Buy the Big Thunder pass when the app lets you, for about 15:10.");if(!T.spl)note(12*60+25,"Buy the Splash Mountain pass when the app lets you, for about 15:45.")}
+  return {rows,pmRows,late};
+}
+
+let plan="break";try{plan=localStorage.getItem("ellie-sophie-plan")||"break"}catch(e){}
+if(!["break","stay","thrill"].includes(plan))plan="break";
+let S=[],warn=[],curMin=0;
+
+const END=21*60, DAY="2026-12-29";
+const $=i=>document.getElementById(i);
+const pad=n=>String(n).padStart(2,"0");
+const fmt=m=>pad(Math.floor(m/60))+":"+pad(m%60);
+const el=(tag,a,txt)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
+const tokyo=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{date:p.year+"-"+p.month+"-"+p.day,min:+p.hour*60+ +p.minute,sec:+p.second}};
+const pxy=k=>XY(P[k][1],P[k][2]);
+
+// base map
+const lands=$("lands");
+const WALKS=[["hotel","gate"],["gate","bazaar"],["bazaar","plaza"]];
+const hub=XY(-40,0);
+WALKS.forEach(([a,b])=>{const[x1,y1]=pxy(a),[x2,y2]=pxy(b);lands.appendChild(el("line",{x1,y1,x2,y2,stroke:"#7a62b8","stroke-width":10,"stroke-linecap":"round",opacity:.6}))});
+LANDS.forEach(([n,u,v,r,c])=>{const[x,y]=XY(u,v);lands.appendChild(el("line",{x1:hub[0],y1:hub[1],x2:x,y2:y,stroke:"#7a62b8","stroke-width":8,"stroke-linecap":"round",opacity:.45}))});
+[["Toontown","Tomorrowland"],["Fantasyland","Toontown"],["Adventureland","Westernland"],["Westernland","Critter Country"]].forEach(([a,b])=>{const A=LANDS.find(l=>l[0]===a),B=LANDS.find(l=>l[0]===b);const[x1,y1]=XY(A[1],A[2]),[x2,y2]=XY(B[1],B[2]);lands.appendChild(el("line",{x1,y1,x2,y2,stroke:"#7a62b8","stroke-width":8,"stroke-linecap":"round",opacity:.45}))});
+LANDS.forEach(([n,u,v,r,c])=>{const[x,y]=XY(u,v);lands.appendChild(el("circle",{cx:x,cy:y,r:r*0.46,fill:c,opacity:.28}))});
+LANDS.forEach(([n,u,v,r,c,lx,ly,an])=>{lands.appendChild(el("text",{x:lx,y:ly,"text-anchor":an,class:"land"},n))});
+const [bx,by]=pxy("bazaar");lands.appendChild(el("rect",{x:bx-14,y:by-50,width:28,height:100,rx:8,fill:"#e0a052",opacity:.35}));
+const [hx,hy]=pxy("hotel");lands.appendChild(el("rect",{x:hx-30,y:hy-14,width:60,height:28,rx:8,fill:"#a35cff",opacity:.5}));
+const [cx0,cy0]=XY(0,0);lands.appendChild(el("path",{d:`M${cx0-8} ${cy0+8}v-14h3v-6l5-9 5 9v6h3v14z`,fill:"#fff"}));
+for(const k in P){const[x,y]=pxy(k),side=P[k][3];
+  lands.appendChild(el("circle",{cx:x,cy:y,r:3.5,fill:"#fff",opacity:.9}));
+  lands.appendChild(el("text",{x:side==="l"?x-6:side==="b"?x:x+6,y:side==="b"?y+13:y+3,"text-anchor":side==="l"?"end":side==="b"?"middle":"start",class:"lbl"},P[k][0]));}
+// north arrow: north in the (u,v) frame
+{const g=$("north");const nu=W[1],nv=R[1];const dx=nv,dy=-nu;const L=14;
+ g.appendChild(el("circle",{cx:0,cy:0,r:16,fill:"#3b2170"}));
+ g.appendChild(el("line",{x1:-dx*L*0.6,y1:-dy*L*0.6,x2:dx*L*0.6,y2:dy*L*0.6,stroke:"#ffd66e","stroke-width":2.5,"stroke-linecap":"round"}));
+ g.appendChild(el("circle",{cx:dx*L*0.6,cy:dy*L*0.6,r:3,fill:"#ffd66e"}));
+ g.appendChild(el("text",{x:dx*L*1.05,y:dy*L*1.05+4,"text-anchor":"middle",class:"lbl"},"N"));}
+
+let preview=null;
+try{const v=localStorage.getItem("ellie-sophie-preview");if(v!==null)preview=+v}catch(e){}
+let lastCur=-2;
+const list=$("list");
+function build(){
+  const dd=day();
+  S=[...HEAD0.map(MAP),...dd.rows,...MID.map(MAP),...(plan==="break"?TAIL.break.map(MAP):dd.pmRows),...(plan==="break"?EVE.map(MAP):[])];
+  S.forEach(s=>{if(!s.id)s.id=s.n;if(s.doneAt==null&&D[s.id]!=null)s.doneAt=D[s.id]});
+  const dl=toM(T.dl);if(plan==="break"&&dl!=null){const r=S.find(s=>s.n==="Settle in for the night parade");if(r){r.m=dl;r.t=T.dl;r.d="Your pass says arrive by "+T.dl+". Sheet down, blanket on, snacks out."}const h2=S.find(s=>s.n==="Head to the parade viewing area");if(h2){h2.m=dl-10;h2.t=fmt(dl-10)}}
+  warn=[];
+  for(const f of dd.late){S.push(row(f.m,f.n,f.area,f.d,f.loc,1));
+    warn.push(f.n.replace(" (pass)","")+(f.n.includes("(")?"":" at "+fmt(f.m))+(plan==="break"&&f.m>=15*60+20&&f.m<16*60+45?" falls in your hotel break.":f.m>=13*60+5&&f.m<15*60?" clashes with lunch and the daytime parade.":plan!=="break"&&f.m>=16*60+40?" is after you plan to leave.":" is outside the planned blocks, so it's added at that time."))}
+  S.sort((a,b)=>a.m-b.m);
+  $("warn").textContent=warn.join(" ");
+  if(plan!=="break"){const g=S.find(s=>s.t==="08:30");if(g)g.d="Grown-up A buys Premier Access for Beauty and the Beast (earliest time). No night parade pass needed on this plan. Grown-up B takes the girls to the stroller rental."}
+  list.innerHTML=S.map((s,i)=>`<li id="s${i}"${s.k?' class="star"':""}><time>${s.t}</time><div><h3></h3><div class="w"></div><p></p></div></li>`).join("");
+  S.forEach((s,i)=>{const li=$("s"+i);li.querySelector("h3").textContent=s.n+(s.doneAt!=null?" ✓":"");li.querySelector(".w").textContent=s.w+(s.doneAt!=null?" · done at "+fmt(s.doneAt):"");li.querySelector("p").textContent=s.d;
+    li.addEventListener("click",()=>{preview=s.m;save();render();$("now").scrollIntoView({behavior:"smooth",block:"start"})})});
+  for(const b of document.querySelectorAll("#plan button"))b.setAttribute("aria-pressed",b.dataset.p===plan);
+  const tm=k=>T[k]||IN.find(x=>x[0]===k)[2];
+  const K=plan==="break"?[["08:30","Gates open, buy passes"],[tm("et"),"Beauty and the Beast"],["14:15","Daytime parade"],["15:20","Hotel break"],["19:00","Night parade"],["20:30","Fireworks"]]
+    :plan==="stay"?[["08:30","Gates open, buy pass"],[tm("et"),"Beauty and the Beast"],["14:15","Daytime parade"],["15:00","Afternoon rides"],["16:40","Souvenirs"],["16:55","Head home"]]
+    :[["08:30","Gates open, buy pass"],[tm("et"),"Beauty and the Beast"],["14:15","Daytime parade"],[tm("btm"),"Big Thunder"],[tm("spl"),"Splash Mountain"],["16:55","Head home"]];
+  $("keys").innerHTML=K.map(()=>"<div><b></b><span></span></div>").join("");
+  [...$("keys").children].forEach((d,i)=>{d.firstChild.textContent=K[i][0];d.lastChild.textContent=K[i][1]});
+  $("undobtn").hidden=!Object.keys(D).length;
+  lastCur=-2;
+}
+
+{const g=$("tgrid");g.innerHTML=IN.map(([k,lab,def],i)=>(i===6?'<div class="tsub">Entry Requests you won (optional)</div>':"")+`<label for="t-${k}"><span></span><input type="time" step="300" id="t-${k}"><button type="button" data-k="${k}" aria-label="Clear">Clear</button></label>`).join("");
+ IN.forEach(([k,lab,def])=>{const inp=$("t-"+k);inp.previousElementSibling.textContent=lab;inp.placeholder=def;if(T[k])inp.value=T[k];
+   inp.addEventListener("change",()=>{if(inp.value)T[k]=inp.value.slice(0,5);else delete T[k];try{localStorage.setItem("ellie-sophie-times",JSON.stringify(T))}catch(_){};build();render()})});
+ g.addEventListener("click",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;delete T[k];$("t-"+k).value="";try{localStorage.setItem("ellie-sophie-times",JSON.stringify(T))}catch(_){};build();render()});}
+for(const b of document.querySelectorAll("#plan button"))b.addEventListener("click",()=>{plan=b.dataset.p;try{localStorage.setItem("ellie-sophie-plan",plan)}catch(_){};build();render()});
+function save(){try{preview===null?localStorage.removeItem("ellie-sophie-preview"):localStorage.setItem("ellie-sophie-preview",preview)}catch(_){}}
+
+function drawMap(cur,nx){
+  const pins=$("pins"),route=$("route");pins.innerHTML="";route.innerHTML="";
+  const ak=cur>=0?S[cur].loc:null;
+  const bk=nx&&nx.loc!==ak?nx.loc:null;
+  if(ak&&bk){const[x1,y1]=pxy(ak),[x2,y2]=pxy(bk);route.appendChild(el("line",{x1,y1,x2,y2,stroke:"#ffd66e","stroke-width":3,"stroke-dasharray":"6 6","stroke-linecap":"round"}))}
+  if(bk){const[x,y]=pxy(bk);const g=el("g",{class:"pin"});g.appendChild(el("circle",{cx:x,cy:y,r:8,fill:"#ffd66e",stroke:"#24124a","stroke-width":3}));g.appendChild(el("text",{x,y:y-13,"text-anchor":"middle"},"Next"));pins.appendChild(g)}
+  if(ak){const[x,y]=pxy(ak);const g=el("g",{class:"pin"});g.appendChild(el("circle",{class:"pulse",cx:x,cy:y,r:9,fill:"#ff7eb6"}));g.appendChild(el("circle",{cx:x,cy:y,r:9,fill:"#ff7eb6",stroke:"#24124a","stroke-width":3}));g.appendChild(el("text",{x,y:y-14,"text-anchor":"middle"},"Now"));pins.appendChild(g)}
+}
+
+function render(){
+  const tk=tokyo(), isDay=tk.date===DAY;
+  let m=preview!==null?preview:(isDay?tk.min:+$("scrub").value);
+  const live=isDay&&preview===null;
+  $("preview").classList.toggle("on",!live);
+  $("pvtext").textContent=isDay?"Looking at another time. Tap Live to follow the clock.":"It isn't the big day yet. Drag to see what's happening at any time.";
+  $("scrub").value=m;
+  $("clock").textContent=fmt(live?tk.min:m);
+  $("mode").textContent=live?"live":"preview";
+  const t=live?tk.min+tk.sec/60:m;
+  let cur=-1;S.forEach((s,i)=>{if(m>=s.m)cur=i});
+  if(cur<0){
+    $("nowlab").textContent="Before the day starts";$("nowt").textContent="Rest up";$("noww").textContent="";$("nowd").textContent="The first step is at 07:45: get ready in the room.";$("nowbar").style.width="0";$("nowrange").textContent="";$("nowleft").textContent="";
+  }else{
+    const s=S[cur],end=cur<S.length-1?S[cur+1].m:END+30,span=end-s.m;
+    $("nowlab").textContent=s.doneAt!=null?"Done at "+fmt(s.doneAt)+" ✓":cur===S.length-1?"All done":"Right now";
+    $("nowt").textContent=s.n;$("noww").textContent=s.w;$("nowd").textContent=s.d;
+    $("nowbar").style.width=Math.max(0,Math.min(100,(t-s.m)/span*100))+"%";
+    $("nowrange").textContent=s.t+" to "+fmt(end);
+    $("nowleft").textContent=cur===S.length-1?"":Math.max(0,Math.ceil(end-t))+" min left";
+  }
+  const nx=S[cur+1];
+  if(nx){
+    const mins=Math.max(0,Math.ceil(nx.m-t));
+    $("nextbox").style.display="";
+    $("nextin").textContent=mins>99?Math.round(mins/60)+"h":mins;
+    $("nextbox").querySelector(".in span").textContent=mins>99?"":"min";
+    $("nextt").textContent="Next: "+nx.n;
+    $("nextw").textContent=nx.t+(nx.w?" · "+nx.w:"");
+  }else{$("nextbox").style.display="none"}
+  S.forEach((s,i)=>{const li=$("s"+i);li.classList.toggle("done",i<cur||s.doneAt!=null);li.classList.toggle("cur",i===cur)});
+  const cs=S[cur];$("donebtn").hidden=!cs||cs.doneAt!=null||/^(free|walk)@/.test(cs.id);
+  $("donebtn").textContent=cs?"Done: "+cs.n.replace(" (pass)",""):"Done";
+  curMin=Math.round(t);
+  drawMap(cur,nx);
+  if(cur!==lastCur&&lastCur!==-2&&live){const c=$("s"+cur);if(c)c.scrollIntoView({behavior:"smooth",block:"center"})}
+  lastCur=cur;
+}
+
+// location
+let watch=null;
+function showMe(pos){
+  const {latitude:lat,longitude:lng,accuracy}=pos.coords;
+  const [u,v]=toUV(lat,lng);const [x,y]=XY(u,v);const me=$("me");me.innerHTML="";
+  if(x<-30||x>410||y<-30||y>500){$("locmsg").textContent="Location found, but you're outside the park map. Your dot will appear once you're near the park.";return}
+  const cx=Math.max(8,Math.min(372,x)),cy=Math.max(8,Math.min(462,y));
+  me.appendChild(el("circle",{cx,cy,r:Math.max(10,Math.min(40,accuracy*0.5)),fill:"#5cc8ff",opacity:.22}));
+  me.appendChild(el("circle",{cx,cy,r:7,fill:"#5cc8ff",stroke:"#fff","stroke-width":3}));
+  $("locmsg").textContent="The blue dot is you (accurate to about "+Math.round(accuracy)+" m). Ride positions on the map are approximate.";
+}
+function locFail(){ $("locmsg").textContent="Your phone didn't share location here. Tap \"Open in Google Maps\" for your live blue dot."; }
+$("locate").addEventListener("click",()=>{
+  try{
+    if(!navigator.geolocation){locFail();return}
+    $("locmsg").textContent="Finding you…";
+    if(watch!==null)navigator.geolocation.clearWatch(watch);
+    watch=navigator.geolocation.watchPosition(showMe,locFail,{enableHighAccuracy:true,maximumAge:15000,timeout:20000});
+  }catch(e){locFail()}
+});
+
+$("donebtn").addEventListener("click",()=>{let cur=-1;const m=preview!==null?preview:curMin;S.forEach((s,i)=>{if(m>=s.m)cur=i});const s=S[cur];if(!s)return;D[s.id]=Math.max(m,s.m);saveD();
+  if(preview!==null){preview=D[s.id];save()}build();render()});
+$("undobtn").addEventListener("click",()=>{const ks=Object.keys(D);if(!ks.length)return;const k=ks[ks.length-1];const v=D[k];delete D[k];saveD();if(preview!==null){preview=Math.max(465,v-1);save()}build();render()});
+$("cleardone").addEventListener("click",()=>{D={};saveD();build();render()});
+$("scrub").addEventListener("input",e=>{preview=+e.target.value;save();render()});
+$("live").addEventListener("click",()=>{preview=null;save();render()});
+$("jump").addEventListener("click",()=>{(document.querySelector("ol li.cur")||$("s0")).scrollIntoView({behavior:"smooth",block:"center"})});
+build();
+render();
+setInterval(render,15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+}
+</script>
+</body>
+</html>
